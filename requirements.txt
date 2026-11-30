@@ -4,7 +4,7 @@ discord.py==2.7.1
 geoip2==5.4.0
 ossapi==5.3.6
 psycopg[binary]==3.3.9
-redis==8.1.0
+redis==8.2.0
 requests==2.34.2
 sendgrid==6.12.5
 sqlalchemy==2.1.9
