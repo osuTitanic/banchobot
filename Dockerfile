@@ -57,7 +57,9 @@ RUN python -c 'from osu_native_py.native import LIB_PATH; assert LIB_PATH.is_fil
     python -m compileall -q /usr/local/lib/python3.14/site-packages app main.py
 
 RUN mkdir -p /bot/.data && \
-    chown sailor:sailor /bot/.data
+    mkdir -p /bot/logs/ && \
+    chown sailor:sailor /bot/.data && \
+    chown sailor:sailor /bot/logs/
 
 USER sailor:sailor
 
