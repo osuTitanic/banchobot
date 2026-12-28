@@ -7,31 +7,42 @@ from .common.database import Postgres
 from .common.storage import Storage
 from .common.config import Config
 
+from redis.asyncio import BlockingConnectionPool as AsyncBlockingConnectionPool
 from redis.asyncio import Redis as RedisAsync
+from redis import BlockingConnectionPool, Redis
 from discord.ext.commands import Bot
 from requests import Session
 from typing import Optional
-from redis import Redis
 
 import logging
 
 config = Config()
 database = Postgres(config)
-storage = Storage(config)
 
 redis = Redis(
-    config.REDIS_HOST,
-    config.REDIS_PORT
+    connection_pool=BlockingConnectionPool(
+        host=config.REDIS_HOST,
+        port=config.REDIS_PORT,
+        password=config.REDIS_PASS,
+        max_connections=config.REDIS_POOL_SIZE,
+        timeout=config.REDIS_POOL_TIMEOUT
+    )
 )
 redis_async = RedisAsync(
-    host=config.REDIS_HOST,
-    port=config.REDIS_PORT
+    connection_pool=AsyncBlockingConnectionPool(
+        host=config.REDIS_HOST,
+        port=config.REDIS_PORT,
+        password=config.REDIS_PASS,
+        max_connections=config.REDIS_POOL_SIZE,
+        timeout=config.REDIS_POOL_TIMEOUT
+    )
 )
 events = EventQueue(
     name='bancho:events',
     connection=redis
 )
 beatmaps = BeatmapResources(storage, redis)
+storage = Storage(config, redis)
 
 logger = logging.getLogger('banchobot')
 bot: Optional[Bot] = None

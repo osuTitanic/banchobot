@@ -12,8 +12,10 @@ class BanchoBot(Bot):
 
     async def close(self):
         app.session.redis.close()
+        app.session.redis.connection_pool.disconnect()
         app.session.database.engine.dispose()
-        await app.session.redis_async.close()
+        await app.session.redis_async.aclose()
+        await app.session.redis_async.connection_pool.disconnect()
         await super().close()
 
     async def load_cogs(self):
